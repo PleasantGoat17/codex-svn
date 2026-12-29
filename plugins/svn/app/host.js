@@ -36,7 +36,7 @@ const bridge = (() => {
       token = location.hash.slice(1)
       return ready(await call('svn_panel'))
     }
-    app = new McpApp.App({ name: 'SVN', version: '0.2.0' },
+    app = new McpApp.App({ name: 'SVN', version: '0.2.1' },
       { availableDisplayModes: ['fullscreen', 'inline'] }, { autoResize: false })
     let input = {}
     app.ontoolinput = event => { input = event.arguments || {} }
