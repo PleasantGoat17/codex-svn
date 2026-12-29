@@ -58,16 +58,16 @@
     </div>
   </div>
   <dialog id="picker" aria-labelledby="pickTitle">
-    <form id="folderForm">
+    <div id="folderForm">
       <h2 id="pickTitle"><i data-icon="branch"></i>打开 SVN 工作副本</h2>
       <p>输入本机已检出项目的目录。面板会显示整个工作副本。</p>
       <input type="text" id="folder" required autocomplete="off" aria-label="工作副本路径" placeholder="绝对目录路径">
       <p id="pickError" role="alert"></p>
-      <footer><button type="button" id="pickSettings" class="icon" title="SVN 设置" aria-label="SVN 设置"><i data-icon="settings"></i></button><div class="spacer"></div><button type="button" id="leave" class="outline">取消</button><button type="submit" class="primary">打开</button></footer>
-    </form>
+      <footer><button type="button" id="pickSettings" class="icon" title="SVN 设置" aria-label="SVN 设置"><i data-icon="settings"></i></button><div class="spacer"></div><button type="button" id="leave" class="outline">取消</button><button type="button" id="openFolder" class="primary">打开</button></footer>
+    </div>
   </dialog>
   <dialog id="preferences" aria-labelledby="settingsTitle">
-    <form id="settingsForm">
+    <div id="settingsForm">
       <div class="pref-top">
         <h2 id="settingsTitle">SVN 设置</h2>
         <button type="button" class="icon" id="closeSettings" aria-label="关闭设置"><i data-icon="x"></i></button>
@@ -78,9 +78,9 @@
         <span>保存在本机，与插件设置同步</span>
         <div class="spacer"></div>
         <button type="button" class="outline" id="discardSettings">取消</button>
-        <button class="primary" id="saveSettings" type="submit">保存</button>
+        <button class="primary" id="saveSettings" type="button">保存</button>
       </footer>
-    </form>
+    </div>
   </dialog>
   <dialog id="confirm" aria-labelledby="promptTitle">
     <h2 id="promptTitle"></h2>

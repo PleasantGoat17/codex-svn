@@ -412,9 +412,12 @@
   on('back', () => $('layout').classList.remove('inspecting'))
   on('leave', () => $('picker').close())
   $('picker').oncancel = event => { if (!repo) event.preventDefault() }
-  $('folderForm').onsubmit = async event => {
-    event.preventDefault()
-    const submit = $('folderForm').querySelector('[type="submit"]')
+  $('folder').onkeydown = event => {
+    if (event.key === 'Enter' && !event.isComposing) $('openFolder').click()
+  }
+  $('openFolder').onclick = async () => {
+    if (!$('folder').reportValidity()) return
+    const submit = $('openFolder')
     submit.disabled = true
     $('pickError').textContent = ''
     try {

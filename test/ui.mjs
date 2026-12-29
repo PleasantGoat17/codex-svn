@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { chromium } from 'playwright-core'
+import { testBridge } from './app-bridge.mjs'
 import { status, log } from '../plugins/svn/server/svn.mjs'
 
 // An actual repository and a clean browser profile. No access to a user's projects.
@@ -212,6 +213,7 @@ try {
   await page.waitForSelector('#workspace:not([inert])')
   assert.equal((await status(root)).revision, '3')
   assert.deepEqual(errors, [])
+  await testBridge(browser, root, base)
   console.log('Browser passed: settings, read-only, persistence, theme, split, narrow layout, filter, cancel, selective commit, history, revert, add, update.')
 } finally {
   await browser?.close()

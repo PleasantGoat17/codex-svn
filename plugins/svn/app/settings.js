@@ -118,9 +118,13 @@ function attachSettings(onSaved) {
     error()
     save.disabled = !Object.keys(changed()).length
   }
-  $('settingsForm').onsubmit = async event => {
-    event.preventDefault()
+  // Some MCP Apps sandboxes disallow native form submissions, even with preventDefault.
+  $('settingsForm').onkeydown = event => {
+    if (event.key === 'Enter' && !event.isComposing && ['text', 'number'].includes(event.target.type)) save.click()
+  }
+  save.onclick = async () => {
     if (!values || saving || save.disabled) return
+    for (const el of controls.values()) if (!el.reportValidity()) return
     saving = true
     save.disabled = true
     $('options').inert = true
