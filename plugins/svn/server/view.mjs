@@ -9,8 +9,8 @@ const icon = (file, theme) => ({
 export const icons = [icon('svn.svg', 'light'), icon('svn-dark.svg', 'dark')]
 
 export function html() {
-  const style = ['vendor/host.css', 'app/style.css', 'app/diff.css'].map(asset).join('\n')
-  const js = ['vendor/bridge.js', 'app/icons.js', 'app/host.js', 'app/diff.js', 'app/main.js'].map(asset).join('\n;\n')
+  const style = ['vendor/host.css', 'app/style.css', 'app/diff.css', 'app/settings.css'].map(asset).join('\n')
+  const js = ['vendor/bridge.js', 'app/icons.js', 'app/host.js', 'app/diff.js', 'app/settings.js', 'app/main.js'].map(asset).join('\n;\n')
   return asset('app/index.html')
     .replace('<!--theme-->', () => '<style>' + style + '</style>')
     .replace('<!--app-->', () => '<script>' + js.replace(/<\/script/gi, '<\\/script') + '</script>')

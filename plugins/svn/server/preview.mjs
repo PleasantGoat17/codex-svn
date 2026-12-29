@@ -4,6 +4,7 @@ import { pathToFileURL } from 'node:url'
 import { workingCopy } from './svn.mjs'
 import { call } from './tools.mjs'
 import { html } from './view.mjs'
+import { readTool, updateTool, settingsForm, updatePreferences } from './settings.mjs'
 
 // Optional local fallback for hosts without MCP Apps. Bound to one working copy.
 export async function preview(folder) {
@@ -31,7 +32,9 @@ export async function preview(folder) {
         body.push(bytes)
       }
       const { name, args } = JSON.parse(Buffer.concat(body))
-      if (name !== 'svn_apply') args.root = root
+      if (name === readTool) return res.end(JSON.stringify({ data: await settingsForm() }))
+      if (name === updateTool) return res.end(JSON.stringify({ data: { values: await updatePreferences(args.set) } }))
+      if (!['svn_apply', 'svn_check_client'].includes(name)) args.root = root
       res.end(JSON.stringify({ data: await call(name, args) }))
     } catch (error) {
       res.writeHead(400).end(JSON.stringify({ error: error.message }))

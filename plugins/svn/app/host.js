@@ -3,6 +3,8 @@ const bridge = (() => {
   let app, token
   const unwrap = result => {
     if (result.isError) throw new Error(result.content?.[0]?.text || 'SVN 操作失败。')
+    if (result._meta?.svnPreferences)
+      return { ...result.structuredContent, preferences: result._meta.svnPreferences }
     return result._meta?.svn || result.structuredContent
   }
   function theme(context = {}) {
@@ -34,7 +36,7 @@ const bridge = (() => {
       token = location.hash.slice(1)
       return ready(await call('svn_panel'))
     }
-    app = new McpApp.App({ name: 'SVN', version: '0.1.0' },
+    app = new McpApp.App({ name: 'SVN', version: '0.2.0' },
       { availableDisplayModes: ['fullscreen', 'inline'] }, { autoResize: false })
     let input = {}
     app.ontoolinput = event => { input = event.arguments || {} }

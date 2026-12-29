@@ -17,7 +17,9 @@
       <button id="project" class="inline" title="打开其他工作副本"><span id="name" class="clip"></span><i data-icon="down"></i></button>
       <span class="branch-path clip" id="location"></span>
       <span class="tag" id="revision" title="工作副本根目录的版本，子项可能不同"></span>
+      <span class="tag" id="locked" hidden>只读</span>
       <div class="spacer"></div>
+      <button class="icon" id="settings" title="SVN 设置" aria-label="SVN 设置"><i data-icon="settings"></i></button>
       <button class="icon" id="refresh" title="刷新工作副本" aria-label="刷新工作副本"><i data-icon="refresh"></i></button>
       <button class="outline" id="update" title="从 SVN 服务器更新工作副本"><i data-icon="download"></i>更新</button>
     </header>
@@ -61,7 +63,23 @@
       <p>输入本机已检出项目的目录。面板会显示整个工作副本。</p>
       <input type="text" id="folder" required autocomplete="off" aria-label="工作副本路径" placeholder="绝对目录路径">
       <p id="pickError" role="alert"></p>
-      <footer><button type="button" id="leave" class="outline">取消</button><button type="submit" class="primary">打开</button></footer>
+      <footer><button type="button" id="pickSettings" class="icon" title="SVN 设置" aria-label="SVN 设置"><i data-icon="settings"></i></button><div class="spacer"></div><button type="button" id="leave" class="outline">取消</button><button type="submit" class="primary">打开</button></footer>
+    </form>
+  </dialog>
+  <dialog id="preferences" aria-labelledby="settingsTitle">
+    <form id="settingsForm">
+      <div class="pref-top">
+        <h2 id="settingsTitle">SVN 设置</h2>
+        <button type="button" class="icon" id="closeSettings" aria-label="关闭设置"><i data-icon="x"></i></button>
+      </div>
+      <div id="options"></div>
+      <div id="settingsError" role="alert" hidden></div>
+      <footer>
+        <span>保存在本机，与插件设置同步</span>
+        <div class="spacer"></div>
+        <button type="button" class="outline" id="discardSettings">取消</button>
+        <button class="primary" id="saveSettings" type="submit">保存</button>
+      </footer>
     </form>
   </dialog>
   <dialog id="confirm" aria-labelledby="promptTitle">

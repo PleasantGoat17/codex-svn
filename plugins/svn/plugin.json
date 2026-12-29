@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "svn",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Review Subversion changes and history, update a working copy and commit selected files in Codex.",
   "author": {
     "name": "PleasantGoat17"
@@ -21,7 +21,7 @@
       "interface": {
         "displayName": "SVN",
         "shortDescription": "查看工作副本、对比差异并提交所选文件",
-        "longDescription": "在 Codex 会话内查看 Subversion 工作副本，逐文件审查差异、浏览版本历史。添加、更新、还原与提交前会显示确认清单。需要本机安装 Node.js 22+ 和 SVN 1.14+。",
+        "longDescription": "在 Codex 会话内查看 SVN 差异和历史，确认后提交所选路径。在插件设置中配置默认工作副本、差异视图、只读模式及提交行为。需要本机安装 Node.js 22+ 和 SVN 1.14+。",
         "developerName": "PleasantGoat17",
         "category": "Developer Tools",
         "capabilities": [

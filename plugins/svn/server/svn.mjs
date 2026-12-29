@@ -68,6 +68,11 @@ export function svn(cwd, args, { input, limit = 8 * 1024 ** 2, timeout = 60000 }
   })
 }
 
+export async function clientInfo() {
+  const version = await svn(process.cwd(), ['--version', '--quiet'], { timeout: 5000 })
+  return { executable, version: version.trim() }
+}
+
 function xml(text) {
   if (/<!DOCTYPE/i.test(text)) throw new Error('不支持的 SVN XML')
   return new DOMParser({ onError(level, message) { throw new Error(message) } })
@@ -183,17 +188,17 @@ export async function status(folder) {
 }
 
 const diffOptions = ['diff', '--internal-diff', '--depth', 'empty']
-async function localDiff(root, file) {
+async function localDiff(root, file, contextLines) {
   // Local svn diff treats the path literally, unlike commit/add/revert which parse a peg revision.
-  return svn(root, [...diffOptions, '--', './' + file], { limit: 1024 ** 2 })
+  return svn(root, [...diffOptions, '-x', '-U ' + contextLines, '--', './' + file], { limit: 1024 ** 2 })
 }
 
-export async function diff(folder, file) {
+export async function diff(folder, file, contextLines = 3) {
   const root = await workingCopy(folder)
   await fileInfo(root, file, false)
   const entry = (await changes(root, file)).find(e => e.path === file)
   if (!entry?.canDiff) throw new Error('请选择有版本控制且可以查看差异的路径。')
-  return { path: file, version: entry.version, diff: await localDiff(root, file) }
+  return { path: file, version: entry.version, diff: await localDiff(root, file, contextLines) }
 }
 
 export async function log(folder, limit = 30) {
@@ -206,10 +211,10 @@ export async function log(folder, limit = 30) {
   })).filter(e => e.revision > 0) }
 }
 
-export async function revision(folder, number) {
+export async function revision(folder, number, contextLines = 3) {
   if (!Number.isSafeInteger(number) || number < 1) throw new Error('无效版本号。')
   const root = await workingCopy(folder)
-  return { revision: number, diff: await svn(root, ['diff', '--internal-diff', '-c', String(number), '--', '.'],
+  return { revision: number, diff: await svn(root, ['diff', '--internal-diff', '-x', '-U ' + contextLines, '-c', String(number), '--', '.'],
     { limit: 1024 ** 2 }) }
 }
 
@@ -267,13 +272,20 @@ async function check(plan) {
 
 // A ticket binds the exact reviewed paths, contents, working copy and log message.
 // Reject repeated clicks and stale approvals. Never default an empty selection to ".".
-export function operations() {
+export function operations(readPreferences = () => ({ keepLocks: true })) {
   const plans = new Map()
+  async function writeOptions() {
+    const preferences = await readPreferences()
+    if (preferences.readOnly) throw new Error('SVN 插件处于只读模式，已阻止写入。')
+    return preferences
+  }
   let busy = false
   return {
     async prepare({ root: folder, action, files = [], message = '' }) {
+      const { keepLocks } = await writeOptions()
       const root = await workingCopy(folder)
       const plan = { root, action, files: structuredClone(files), message: message.trim() }
+      if (action === 'commit') plan.keepLocks = keepLocks
       const { digest, modified } = await check(plan)
       for (const [key, item] of plans) if (item.until <= Date.now()) plans.delete(key)
       if (plans.size >= 32) plans.delete(plans.keys().next().value)
@@ -291,12 +303,15 @@ export function operations() {
         const { plan, digest } = pending
         if ((await check(plan)).digest !== digest) throw new Error('内容已变化，操作已取消。请刷新后重试。')
         const { root, files, action, message } = plan
+        const { keepLocks } = await writeOptions()
+        if (action === 'commit' && keepLocks !== plan.keepLocks)
+          throw new Error('保留锁的设置已更改，请重新确认提交。')
         const targets = files.map(f => target(f.path))
         const args = {
           update: ['update', '--accept', 'postpone', '--ignore-externals', '--', '.'],
           add: ['add', '--depth', 'empty', '--', ...targets],
           revert: ['revert', '--depth', 'empty', '--', ...targets],
-          commit: ['commit', '--depth', 'empty', '--no-unlock', '--encoding', 'UTF-8', '--file', '-', '--', ...targets]
+          commit: ['commit', '--depth', 'empty', ...(keepLocks ? ['--no-unlock'] : []), '--encoding', 'UTF-8', '--file', '-', '--', ...targets]
         }[action]
         const output = await svn(root, args, { input: action === 'commit' ? message : undefined, timeout: 180000 })
         return { action, count: files.length, output: output.trim().slice(-1200) }

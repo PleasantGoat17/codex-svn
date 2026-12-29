@@ -56,18 +56,28 @@ for (const [version, SdkClient, Transport] of [
     const client = new SdkClient({ name: 'svn-plugin-test', version: '1.0.0' })
     t.after(() => client.close())
     const args = mcp.mcpServers.svn.args.map(arg => arg.replace('${PLUGIN_ROOT}', () => root))
-    await client.connect(new Transport({ command: process.execPath, args, cwd: root }))
+    await client.connect(new Transport({ command: process.execPath, args, cwd: root,
+      env: { ...process.env, PLUGIN_DATA: join(repo, 'test-results', 'empty-data') } }))
     assert.equal(client.getServerVersion().version, manifest.version)
+    const caps = client.getServerCapabilities()
+    const native = caps.extensions?.['openai/settings'] || caps.experimental?.['openai/settings']
+    assert.deepEqual(native, { readTool: 'svn_settings_read', updateTool: 'svn_settings_update' })
 
     const { tools } = await client.listTools()
     const byName = Object.fromEntries(tools.map(tool => [tool.name, tool]))
     for (const name of ['svn_panel', 'svn_status', 'svn_diff', 'svn_log', 'svn_revision']) {
       assert.equal(byName[name].annotations.readOnlyHint, true)
     }
-    for (const name of ['svn_prepare', 'svn_apply']) {
+    for (const name of ['svn_prepare', 'svn_apply', native.readTool, native.updateTool]) {
       assert.deepEqual(byName[name]._meta.ui.visibility, ['app'])
     }
     assert.equal(byName.svn_apply.annotations.destructiveHint, true)
+    assert.equal(byName[native.readTool].annotations.readOnlyHint, true)
+    assert.ok(byName[native.readTool].outputSchema.properties.schema)
+    assert.ok(byName[native.updateTool].outputSchema.properties.values)
+    const nativeForm = await client.callTool({ name: native.readTool, arguments: {} })
+    assert.equal(nativeForm.structuredContent.values.historyLimit, 50)
+    assert.equal(nativeForm.structuredContent.layout.length, 4)
     assert.deepEqual(byName.svn_apply.inputSchema.required, ['ticket'])
     const panel = byName.svn_panel
     assert.ok(panel._meta['openai/ui'].entrypoints.some(entry => entry.type === 'thread'))

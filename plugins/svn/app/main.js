@@ -28,6 +28,8 @@
   }
   let repo, current, history = false, entries = [], mode = 'unified', patch
   let loading = false, ticket, toastTimer, generation = 0, draft = ''
+  let prefs = {}
+  const prefix = settings => settings.commitPrefix?.trim() ? settings.commitPrefix.trim() + ' ' : ''
   const checked = new Set(), collapsed = new Set()
   const matches = text => text.toLowerCase().includes($('query').value.trim().toLowerCase())
   const narrow = () => matchMedia('(max-width: 665px)').matches
@@ -67,7 +69,8 @@
     $('selection').textContent = n ? '已选 ' + n + ' 项' : '勾选要提交的更改'
     $('clear').hidden = !n
     $('commitText').textContent = n ? '提交所选更改 (' + n + ')' : '提交'
-    $('commit').disabled = !n || !$('message').value.trim()
+    const text = $('message').value.trim()
+    $('commit').disabled = !!prefs.readOnly || !n || !text || text === prefix(prefs).trim()
   }
   function box(label, active, toggle) {
     const el = node('input')
@@ -157,7 +160,8 @@
     if (!parent.childElementCount) {
       const query = $('query').value.trim()
       empty(parent, query ? 'search' : history ? 'history' : 'done',
-        query ? '没有匹配的项目' : history ? '暂无历史记录' : '没有本地更改')
+        query ? '没有匹配的项目' : history ? '暂无历史记录' : repo.hiddenCount ? '没有已纳入版本控制的更改' : '没有本地更改',
+        !query && !history && repo.hiddenCount ? '已隐藏 ' + repo.hiddenCount + ' 项未纳入版本控制的文件。' : '')
     }
     parent.scrollTop = top
   }
@@ -182,7 +186,7 @@
     for (const el of ['stats', 'revert', 'logInfo', 'modes', 'readOnly']) $(el).hidden = true
     if (!item) {
       $('crumb').textContent = history ? '版本差异' : '文件差异'
-      empty($('diff'), history ? 'history' : 'done', history ? '暂无历史记录' : '工作副本是干净的',
+      empty($('diff'), history ? 'history' : 'done', history ? '暂无历史记录' : '没有需要审查的更改',
         history ? '' : '所有受版本控制的文件均无本地更改。')
       return
     }
@@ -196,7 +200,7 @@
       $('crumb').title = item.path
       $('crumb').append(fileIcon(item), node('span', 'folder clip', dir), node('strong', 'clip', name))
       $('revert').hidden = !item.canRevert
-      if (!item.canCommit && !item.canAdd) {
+      if (!prefs.readOnly && !item.canCommit && !item.canAdd) {
         $('readOnly').hidden = false
         $('readOnly').textContent = item.switched ? '只读 · 此路径已切换到其他仓库位置。'
           : item.status === 'conflicted' ? '只读 · 请先在 SVN 客户端中解决冲突。'
@@ -208,6 +212,8 @@
           add.append(icon('plus'), '添加到版本控制')
           empty($('diff'), item.dir ? 'folder' : 'file', '未纳入版本控制',
             '添加后即可检查更改并选择是否提交。', add)
+        } else if (prefs.readOnly && item.status === 'unversioned') {
+          empty($('diff'), 'file', '未纳入版本控制', '只读模式下无法添加文件。')
         } else {
           empty($('diff'), 'alert', '请在 SVN 客户端中处理', item.reason || '此状态不支持在面板中修改。')
         }
@@ -249,7 +255,7 @@
       $('crumb').textContent = '版本差异'
       for (const el of ['stats', 'revert', 'logInfo', 'modes', 'readOnly']) $(el).hidden = true
       try {
-        entries = (await bridge.call('svn_log', { root: repo.root, limit: 50 })).entries
+        entries = (await bridge.call('svn_log', { root: repo.root, limit: prefs.historyLimit || 50 })).entries
       } catch (error) {
         empty($('list'), 'alert', '无法读取历史记录', error.message)
         return
@@ -272,13 +278,27 @@
       showPicker(data.error)
       return
     }
+    const previous = prefs
+    prefs = data.preferences || previous
+    if (!keep || prefs.diffView !== previous.diffView) {
+      mode = prefs.diffView === '并排视图' ? 'split' : 'unified'
+      for (const label of ['unified', 'split']) $(label).setAttribute('aria-pressed', mode === label)
+    }
+    const visible = data.files.filter(f => prefs.showUnversioned !== false || f.status !== 'unversioned')
+    const files = prefs.readOnly ? visible.map(f => ({ ...f, canAdd: false, canCommit: false, canRevert: false })) : visible
+    data = { ...data, files, hiddenCount: data.files.length - files.length }
+    $('locked').hidden = !prefs.readOnly
+    $('update').disabled = !!prefs.readOnly
     if (!keep || data.root !== repo?.root) {
       history = false
       checked.clear()
       collapsed.clear()
-      $('message').value = data.draft || draft
+      const proposed = data.draft || draft
+      const start = prefix(prefs)
+      $('message').value = proposed.startsWith(start) || start.length + proposed.length > 4000 ? proposed : start + proposed
       draft = ''
     } else {
+      if (!$('message').value || $('message').value === prefix(previous)) $('message').value = prefix(prefs)
       for (const path of checked) {
         const old = repo.files.find(f => f.path === path)
         if (!data.files.some(f => f.canCommit && f.path === path && f.version === old?.version)) checked.delete(path)
@@ -305,7 +325,7 @@
     finally { setBusy(false) }
   }
   async function prepare(action, files = []) {
-    if (loading || $('confirm').open || (action === 'commit' && $('commit').disabled)) return
+    if (prefs.readOnly || loading || $('confirm').open || (action === 'commit' && $('commit').disabled)) return
     setBusy(true)
     $('notice').hidden = true
     try {
@@ -315,6 +335,8 @@
       const [title, help, confirm] = actions[action]
       $('promptTitle').textContent = title + (files.length ? ' · ' + files.length + ' 项' : '')
       $('promptHelp').textContent = help + (action === 'update' ? ' 当前有 ' + plan.modified + ' 项更改。' : '')
+      if (action === 'commit') $('promptHelp').textContent += plan.keepLocks
+        ? ' 将保留已有文件锁。' : ' 提交成功后将释放所选文件的锁。'
       $('target').textContent = plan.root
       $('targets').textContent = plan.files.map(f => f.path).join('\n')
       $('logMessage').textContent = plan.message
@@ -338,7 +360,7 @@
       const rev = result.output.match(/(?:revision|版本)\s*(\d+)/i)?.[1]
       if (result.action === 'commit') {
         checked.clear()
-        $('message').value = ''
+        $('message').value = prefix(prefs)
       }
       $('layout').classList.remove('inspecting')
       $('query').value = ''
@@ -356,6 +378,15 @@
     finally { setBusy(false) }
   }
 
+  attachSettings(async values => {
+    if ($('picker').open) {
+      $('folder').value = values.workingCopy || repo?.root || ''
+      $('pickError').textContent = ''
+      return
+    }
+    notify('SVN 设置已保存。')
+    await refresh()
+  })
   on('project', () => showPicker())
   on('refresh', refresh)
   on('update', () => prepare('update'))

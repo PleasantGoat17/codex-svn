@@ -1,0 +1,41 @@
+#preferences {
+  width: min(540px, calc(100% - 24px)); max-height: 94dvh; padding: 0; overflow: hidden;
+}
+#settingsForm { display: flex; flex-direction: column; max-height: calc(94dvh - 2px) }
+.pref-top, #preferences footer { display: flex; align-items: center; gap: 8px; margin: 0; padding: 13px 20px }
+.pref-top { justify-content: space-between; border-bottom: 1px solid var(--border); padding-right: 14px }
+#preferences footer { border-top: 1px solid var(--border) }
+#preferences footer span, #preferences small { font-size: 12px; color: var(--muted-fg); line-height: 1.5 }
+#options { overflow: auto; min-height: 0; padding: 0 21px; scrollbar-gutter: stable }
+#options section { padding: 16px 0; display: grid; gap: 14px }
+#options section + section { border-top: 1px solid var(--border) }
+#options h3 { font-weight: 600; font-size: 13px }
+#options small { display: block; margin-top: 2px; overflow-wrap: anywhere }
+#options label, .pref-inspect { display: flex; gap: 20px; justify-content: space-between; align-items: center }
+#options label.pref-text { display: grid; gap: 7px; grid-template-columns: minmax(0,1fr) }
+#options input[type="number"] { width: 74px; flex-shrink: 0; padding-block: 5px }
+#options input[type="text"] { padding: 6px 9px }
+#options select {
+  font: inherit; color: inherit; border-radius: 8px; border: 1px solid var(--strong-border);
+  background: var(--bg); padding: 5px 7px; cursor: pointer;
+}
+#options input[role="switch"] { flex: 0 0 34px; width: 34px; height: 20px; border: none; border-radius: 12px; background: color-mix(in srgb, var(--fg) 24%, var(--bg)); display: flex; align-items: center }
+#options input[role="switch"]::after {
+  content: ""; display: block; background: white; border-radius: 50%; width: 16px; height: 16px;
+  border: none; transform: translateX(2px); box-shadow: 0 1px 3px #0003;
+}
+#options input[role="switch"]:checked { background: light-dark(#1673db, #358ef6) }
+#options input[role="switch"]:checked::after { transform: translateX(16px) }
+#options input[role="switch"]:focus-visible { outline-offset: 2px }
+.pref-inspect { justify-content: flex-start; gap: 13px }
+.pref-inspect button { flex-shrink: 0 }
+#settingsError { padding: 9px 20px; background: var(--soft); color: var(--red); font-size: 12px; overflow-wrap: anywhere }
+#locked { color: var(--orange); flex-shrink: 0 }
+@media (max-width: 470px) {
+  #preferences footer span { display: none }
+  #options { padding: 0 14px; scrollbar-gutter: auto }
+  .pref-top, #preferences footer { padding: 10px 14px }
+  #options label { gap: 10px }
+  #options section { gap: 12px }
+  #workspace:has(#locked:not([hidden])) #revision { display: none }
+}

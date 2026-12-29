@@ -10,6 +10,7 @@ const outputs = [
   ['server.cjs', 'node', [
     "export { McpServer } from '@modelcontextprotocol/server'",
     "export { serveStdio } from '@modelcontextprotocol/server/stdio'",
+    "export { createSettings } from '@openai/mcp-extensions/server'",
     "export { z } from 'zod'",
     "export { DOMParser } from '@xmldom/xmldom'"
   ]],
@@ -26,7 +27,9 @@ for (const [name, platform, lines] of outputs) {
     bundle: true, minify: true, legalComments: 'inline', metafile: true,
     ...(name === 'bridge.js' ? { globalName: 'McpApp', format: 'iife' } : {})
   })
-  for (const file of Object.keys(result.metafile.inputs)) {
+  // Include packages contributing emitted bytes, excluding imports fully removed by tree shaking.
+  for (const [file, info] of Object.entries(Object.values(result.metafile.outputs)[0].inputs)) {
+    if (!info.bytesInOutput) continue
     const match = file.match(/^(.*node_modules\/(?:@[^/]+\/)?[^/]+)/)
     if (match) packages.add(match[1])
   }

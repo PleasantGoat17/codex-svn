@@ -1,6 +1,7 @@
 import vendor from '../vendor/server.cjs'
 import { tools, uri, mimeType } from './tools.mjs'
 import { version, icons, html } from './view.mjs'
+import { registerSettings } from './settings.mjs'
 
 const { McpServer, serveStdio, z } = vendor
 const resourceMeta = {
@@ -15,6 +16,7 @@ function describe(name, data) {
     case 'svn_diff':
     case 'svn_revision': return data.diff || '没有文本差异。'
     case 'svn_log': return data.entries.map(e => 'r' + e.revision + '  ' + e.author + '  ' + e.date + '\n' + e.message).join('\n\n')
+    case 'svn_check_client': return 'SVN ' + data.version + '\n' + data.executable
     case 'svn_apply': return data.output || 'SVN 操作完成。'
     default: return '请在 SVN 面板中检查并确认。'
   }
@@ -22,6 +24,7 @@ function describe(name, data) {
 
 serveStdio(() => {
   const server = new McpServer({ name: 'codex-svn', title: 'SVN', version, icons })
+  registerSettings(server)
   server.registerResource('svn-panel', uri, { mimeType, _meta: resourceMeta }, () => ({
     contents: [{ uri, mimeType, text: html(), _meta: resourceMeta }]
   }))
@@ -36,7 +39,9 @@ serveStdio(() => {
         const text = describe(name, data)
         // UI-only results stay out of the model's transcript.
         const panel = ['svn_panel', 'svn_prepare', 'svn_apply'].includes(name)
-        const result = panel ? { _meta: { svn: data } } : { structuredContent: data }
+        const { preferences, ...publicData } = data
+        const result = panel ? { _meta: { svn: data } } : { structuredContent: publicData }
+        if (!panel && preferences) result._meta = { svnPreferences: preferences }
         return { content: [{ type: 'text', text }], ...result }
       } catch (error) {
         return { isError: true, content: [{ type: 'text', text: error.message }] }
