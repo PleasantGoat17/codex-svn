@@ -45,6 +45,7 @@ test('marketplace, portable package and Codex compatibility files agree', () => 
   assert.deepEqual(json(legacy.mcpServers).mcpServers, mcp.mcpServers)
   assert.equal(mcp.mcpServers.svn.type, 'stdio')
   assert.equal(mcp.mcpServers.svn.command, 'node')
+  assert.equal(mcp.mcpServers.svn.cwd, '${PLUGIN_DATA}')
   assert.deepEqual(mcp.mcpServers.svn.args, ['${PLUGIN_ROOT}/server/index.mjs'])
 })
 

@@ -4,6 +4,7 @@
     "svn": {
       "type": "stdio",
       "command": "node",
+      "cwd": "${PLUGIN_DATA}",
       "args": [
         "${PLUGIN_ROOT}/server/index.mjs"
       ]

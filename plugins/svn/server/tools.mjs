@@ -29,7 +29,8 @@ export const tools = {
     },
     async run({ root, draft }) {
       const options = await preferences()
-      const folder = root || options.workingCopy || undefined
+      const folder = root || options.workingCopy
+      if (!folder) return { choose: true, error: '', draft }
       try { return { ...await panelStatus(folder, options), draft } }
       catch (error) { return { choose: true, error: folder ? error.message : '', draft } }
     }

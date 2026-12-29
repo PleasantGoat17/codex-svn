@@ -25,6 +25,8 @@ The browser test uses an installed Edge, Chrome or Chromium. Set `SVN_TEST_BROWS
 
 The server assembles the HTML resource from local files on demand. UI edits do not require a build. Rebuild and commit the vendor directory after changing its inputs. Keep both manifests, the UI version and package version in sync.
 
+The host passes `PLUGIN_DATA` for persistent settings. Both MCP manifests set it as the subprocess working directory so Windows can replace the versioned installation while the server is running. Resolve code and assets relative to the module URL. Never infer a project from the plugin process working directory.
+
 ## Pull requests
 
 Describe the behavior change and include regression tests. Use a temporary repository for write tests. Never add real working copies, SVN auth data, personal paths or screenshots with private information. Report failures with the OS, Node, SVN and Codex versions and a minimal reproduction.
