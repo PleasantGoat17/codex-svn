@@ -22,10 +22,11 @@ function read(root, file) {
 }
 
 function fixture(t) {
-  const parent = realpathSync(tmpdir())
+  // Match fs.promises.realpath, including expansion of Windows 8.3 aliases.
+  const parent = realpathSync.native(tmpdir())
   const base = mkdtempSync(join(parent, 'codex-svn-integration-'))
   t.after(() => {
-    assert.equal(realpathSync(base), base)
+    assert.equal(realpathSync.native(base), base)
     assert.equal(dirname(base), parent)
     assert.ok(basename(base).startsWith('codex-svn-integration-'))
     rmSync(base, { recursive: true, force: true, maxRetries: 5 })

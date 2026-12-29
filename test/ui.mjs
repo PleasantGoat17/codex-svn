@@ -9,7 +9,7 @@ import { preview } from '../plugins/svn/server/preview.mjs'
 import { status, log } from '../plugins/svn/server/svn.mjs'
 
 // An actual repository and a clean browser profile. No access to a user's projects.
-const parent = realpathSync(tmpdir())
+const parent = realpathSync.native(tmpdir())
 const base = mkdtempSync(path.join(parent, 'codex-svn-browser-'))
 const root = path.join(base, 'atlas-web')
 const repo = pathToFileURL(path.join(base, 'repository')).href
