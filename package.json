@@ -1,0 +1,26 @@
+{
+  "name": "codex-svn",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/*.test.mjs",
+    "test:ui": "node test/ui.mjs",
+    "start": "node plugins/svn/server/preview.mjs"
+  },
+  "engines": { "node": ">=22" },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "2.6.0",
+    "@modelcontextprotocol/server": "2.6.0",
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "@modelcontextprotocol/ext-apps": "1.7.5",
+    "@openai/mcp-extensions": "0.3.0",
+    "@xmldom/xmldom": "0.9.12",
+    "esbuild": "0.28.2",
+    "playwright-core": "^1.55.0",
+    "yaml": "^2.8.1",
+    "zod": "4.6.7"
+  }
+}

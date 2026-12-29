@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>SVN</title>
+  <link rel="icon" href="data:,">
+  <!--theme-->
+</head>
+<body>
+  <div id="opening" class="empty" role="status">正在读取工作副本…</div>
+  <div id="workspace" hidden>
+    <header class="bar">
+      <span class="identity"><i data-icon="branch"></i>SVN</span>
+      <span class="line"></span>
+      <button id="project" class="inline" title="打开其他工作副本"><span id="name" class="clip"></span><i data-icon="down"></i></button>
+      <span class="branch-path clip" id="location"></span>
+      <span class="tag" id="revision" title="工作副本根目录的版本，子项可能不同"></span>
+      <div class="spacer"></div>
+      <button class="icon" id="refresh" title="刷新工作副本" aria-label="刷新工作副本"><i data-icon="refresh"></i></button>
+      <button class="outline" id="update" title="从 SVN 服务器更新工作副本"><i data-icon="download"></i>更新</button>
+    </header>
+    <div id="layout">
+      <aside>
+        <nav aria-label="工作副本">
+          <button id="changes" aria-pressed="true">更改 <span id="count"></span></button>
+          <button id="history" aria-pressed="false">历史记录</button>
+          <div class="spacer"></div>
+          <button id="search" class="icon" title="筛选文件或历史记录" aria-label="筛选" aria-expanded="false"><i data-icon="search"></i></button>
+        </nav>
+        <div id="filter" hidden><input id="query" type="search" aria-label="输入筛选条件" autocomplete="off"></div>
+        <section id="list" aria-label="项目列表"></section>
+        <section id="composer">
+          <div class="summary"><span id="selection"></span><button class="text" id="clear">取消选择</button></div>
+          <textarea id="message" aria-label="提交说明" placeholder="填写提交说明…" maxlength="4000" rows="3"></textarea>
+          <button id="commit" class="primary" disabled title="检查提交清单 (Ctrl / ⌘ + Enter)"><i data-icon="commit"></i><span id="commitText">提交</span></button>
+        </section>
+      </aside>
+      <main id="detail">
+        <div id="filebar" class="bar">
+          <button id="back" class="icon" title="返回列表" aria-label="返回列表"><i data-icon="left"></i></button>
+          <div id="crumb" class="clip"></div>
+          <div id="stats" hidden><b id="added"></b><b id="removed"></b></div>
+          <div class="spacer"></div>
+          <button id="revert" class="icon" aria-label="还原此文件" title="还原此文件" hidden><i data-icon="undo"></i></button>
+          <div id="modes" role="group" aria-label="比较方式">
+            <button class="icon" id="unified" aria-label="统一视图" aria-pressed="true" title="统一视图"><i data-icon="unified"></i></button>
+            <button class="icon" id="split" aria-label="并排视图" aria-pressed="false" title="并排视图"><i data-icon="split"></i></button>
+          </div>
+        </div>
+        <p id="readOnly" hidden></p>
+        <section id="logInfo" hidden></section>
+        <section id="diff" aria-label="差异" tabindex="0"></section>
+      </main>
+    </div>
+  </div>
+  <dialog id="picker" aria-labelledby="pickTitle">
+    <form id="folderForm">
+      <h2 id="pickTitle"><i data-icon="branch"></i>打开 SVN 工作副本</h2>
+      <p>输入本机已检出项目的目录。面板会显示整个工作副本。</p>
+      <input type="text" id="folder" required autocomplete="off" aria-label="工作副本路径" placeholder="绝对目录路径">
+      <p id="pickError" role="alert"></p>
+      <footer><button type="button" id="leave" class="outline">取消</button><button type="submit" class="primary">打开</button></footer>
+    </form>
+  </dialog>
+  <dialog id="confirm" aria-labelledby="promptTitle">
+    <h2 id="promptTitle"></h2>
+    <p id="promptHelp"></p>
+    <p class="local-path" id="target"></p>
+    <div id="targets"></div>
+    <div id="logMessage"></div>
+    <footer><button class="outline" id="cancel">取消</button><button class="primary" id="proceed"></button></footer>
+  </dialog>
+  <div id="notice" hidden role="status">
+    <span id="note"></span><button id="dismiss" class="icon" aria-label="关闭提示"><i data-icon="x"></i></button>
+  </div>
+  <!--app-->
+</body>
+</html>

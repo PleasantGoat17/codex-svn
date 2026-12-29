@@ -1,0 +1,20 @@
+{
+  "name": "codex-svn",
+  "interface": {
+    "displayName": "Codex SVN"
+  },
+  "plugins": [
+    {
+      "name": "svn",
+      "source": {
+        "source": "local",
+        "path": "./plugins/svn"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+.svn-diff {
+  --sd-green: color-mix(in srgb, var(--green) 11%, var(--bg));
+  --sd-red: color-mix(in srgb, var(--red) 10%, var(--bg));
+  --sd-blue: light-dark(#2464a7, #93bdfc);
+  --sd-height: 22px;
+  min-width: 0;
+  width: 100%;
+  color: var(--fg);
+  font: 400 12.5px / var(--sd-height) var(--mono, Consolas, monospace);
+  font-variant-ligatures: none;
+  font-variant-numeric: tabular-nums;
+  tab-size: 4;
+  text-align: left;
+}
+.svn-diff *, .svn-diff *::before { box-sizing: border-box }
+.svn-diff .sd-file { width: 100%; margin: 0; padding: 0 }
+.svn-diff .sd-file + .sd-file { border-top: 1px solid var(--border) }
+.svn-diff .sd-file-title {
+  display: flex;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 14px;
+  list-style: none;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  background: var(--bg);
+  font-weight: 550;
+}
+.svn-diff .sd-file-title:hover { background: var(--soft) }
+.svn-diff .sd-file-title::-webkit-details-marker { display: none }
+.svn-diff .sd-file-title::before {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin-right: 4px;
+  border: solid var(--muted-fg);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(-45deg);
+}
+.svn-diff .sd-file[open] .sd-file-title::before { transform: translateY(-2px) rotate(45deg) }
+.svn-diff .sd-path { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+.svn-diff .sd-plus, .svn-diff .sd-add .sd-sign { color: var(--green) }
+.svn-diff .sd-minus, .svn-diff .sd-del .sd-sign { color: var(--red) }
+.svn-diff .sd-hunk, .svn-diff .sd-property {
+  color: var(--muted-fg);
+  font-size: 12px;
+  padding: 3px 14px;
+  overflow-wrap: anywhere;
+  background: var(--soft);
+}
+.svn-diff .sd-hunk { white-space: pre-wrap }
+.svn-diff .sd-property { font-weight: 600; border-top: 1px solid var(--border) }
+.svn-diff :is(.sd-note, .sd-binary, .sd-warning) {
+  color: var(--muted-fg);
+  font-size: 12px;
+  padding: 7px 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.svn-diff .sd-warning { color: light-dark(#86510d, #f6ca7c); background: light-dark(#fff5e3, #412d17) }
+.svn-diff .sd-empty, .svn-diff .sd-binary { color: var(--muted-fg); text-align: center; padding: 48px 14px }
+.svn-diff .sd-binary { padding-bottom: 6px }
+.svn-diff .sd-binary + .sd-note { text-align: center; padding-top: 0 }
+.svn-diff .sd-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) }
+.svn-diff .sd-scroll { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: thin }
+.svn-diff .sd-scroll + .sd-scroll { border-left: 1px solid var(--border) }
+.svn-diff .sd-sheet { width: max-content; min-width: 100% }
+.svn-diff .sd-line {
+  --line-bg: var(--bg);
+  display: flex;
+  white-space: pre;
+  height: var(--sd-height);
+  background: var(--line-bg);
+}
+.svn-diff .sd-line.sd-gap {
+  background: repeating-linear-gradient(-45deg, transparent 0 3px, color-mix(in srgb, var(--fg) 6%, transparent) 3px 4px);
+}
+.svn-diff .sd-add { --line-bg: var(--sd-green) }
+.svn-diff .sd-del { --line-bg: var(--sd-red) }
+.svn-diff .sd-num, .svn-diff .sd-sign {
+  position: sticky;
+  left: 0;
+  flex: none;
+  width: var(--sd-gutter);
+  padding-right: 1ch;
+  color: var(--muted-fg);
+  text-align: right;
+  background: var(--line-bg);
+  user-select: none;
+  z-index: 1;
+}
+.svn-diff .sd-num + .sd-num { left: var(--sd-gutter) }
+.svn-diff .sd-sign {
+  left: calc(2 * var(--sd-gutter));
+  width: 3ch;
+  padding: 0;
+  text-align: center;
+  font-weight: 600;
+}
+.svn-diff .sd-split .sd-sign { left: var(--sd-gutter) }
+.svn-diff .sd-text { padding-right: 3ch; white-space: pre; unicode-bidi: isolate }
+.svn-diff .sd-eol {
+  margin-left: 1ch;
+  color: var(--muted-fg);
+  text-decoration: line-through;
+  user-select: none;
+}
+.svn-diff .sd-change { color: inherit; border-radius: 2px; padding: 1px 0 }
+.svn-diff .sd-add .sd-change { background: color-mix(in srgb, var(--green) 21%, transparent) }
+.svn-diff .sd-del .sd-change { background: color-mix(in srgb, var(--red) 20%, transparent) }
+.svn-diff .sd-comment { color: var(--muted-fg); font-style: italic }
+.svn-diff .sd-key { color: light-dark(#8b409d, #daa9ef) }
+.svn-diff .sd-string { color: light-dark(#19644d, #9bd5b0) }
+.svn-diff .sd-number { color: var(--sd-blue) }
+@media (max-width: 520px) {
+  .svn-diff { font-size: 12px }
+  .svn-diff .sd-sign { width: 2ch }
+}

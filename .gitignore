@@ -1,0 +1,9 @@
+node_modules/
+*.log
+.env*
+*.tgz
+*.zip
+.svn/
+.DS_Store
+coverage/
+test-results/

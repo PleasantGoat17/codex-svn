@@ -1,0 +1,44 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "svn",
+  "version": "0.1.0",
+  "description": "Review Subversion changes and history, update a working copy and commit selected files in Codex.",
+  "author": {
+    "name": "PleasantGoat17"
+  },
+  "homepage": "https://github.com/PleasantGoat17/codex-svn",
+  "repository": "https://github.com/PleasantGoat17/codex-svn",
+  "license": "MIT",
+  "keywords": [
+    "svn",
+    "subversion",
+    "diff",
+    "code-review",
+    "tortoisesvn"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "SVN",
+        "shortDescription": "查看工作副本、对比差异并提交所选文件",
+        "longDescription": "在 Codex 会话内查看 Subversion 工作副本，逐文件审查差异、浏览版本历史。添加、更新、还原与提交前会显示确认清单。需要本机安装 Node.js 22+ 和 SVN 1.14+。",
+        "developerName": "PleasantGoat17",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Interactive",
+          "Write"
+        ],
+        "defaultPrompt": [
+          "打开当前项目的 SVN 面板",
+          "检查本地 SVN 修改，帮我起草中文提交说明",
+          "查看最近的 SVN 提交记录"
+        ],
+        "logo": "./assets/svn.svg",
+        "composerIcon": "./assets/svn.svg",
+        "logoDark": "./assets/svn-dark.svg",
+        "composerIconDark": "./assets/svn-dark.svg",
+        "websiteURL": "https://github.com/PleasantGoat17/codex-svn"
+      }
+    }
+  }
+}
